@@ -1,7 +1,7 @@
 export type SearchCursor = { phase: "match" | "rest"; id: number; rank: number; query: string; kind: string };
 
 export function toFtsQuery(query: string): string {
-  const tokens = query.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]+/gu)?.slice(0, 8) ?? [];
+  const tokens = query.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]+/gu)?.slice(0, 40) ?? [];
   return [...new Set(tokens)].map((token) => `"${token}"*`).join(" OR ");
 }
 

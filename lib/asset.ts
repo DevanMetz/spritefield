@@ -13,6 +13,10 @@ export type Asset = {
   width?: number;
   height?: number;
   format: string;
+  licenseId?: string;
+  attributionRequired?: boolean;
+  attribution?: string;
+  downloadUrl?: string;
 };
 
 export type CatalogPage = {
@@ -21,4 +25,5 @@ export type CatalogPage = {
   matches: number;
   nextCursor: string | null;
   revision: string;
+  search: { mode: "ranked" | "discovery"; relatedTerms: string[] };
 };

@@ -143,6 +143,27 @@ kbd { display: grid; place-items: center; border: 1px solid #505753; border-radi
 .source-links small { display: block; color: #87967e; font-size: 12px; }
 .about-body .about-footnote { font-size: 12px; color: #91a186; }
 .spin { animation: spin 1s linear infinite; }
+.api-link { display: inline-flex; align-items: center; gap: 6px; color: #b5c0ad; font-size: 12px; white-space: nowrap; }
+.api-link:hover { color: #d1f879; }
+.texture-filter { display: inline-flex; align-items: center; gap: 8px; color: #c6e6a0; font-size: 12px; border: 1px solid #4b5e3d; padding: 3px 7px; border-radius: 4px; }
+.attribution-text { display: block; border-left: 2px solid #9aad7d; padding-left: 12px; color: #c6d3bb; margin-top: 10px; }
+.texture-file-list { margin: 15px 0 0; border-top: 1px solid #3d4937; }
+.texture-file-list a { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; padding: 12px 0; text-transform: capitalize; border-bottom: 1px solid #343f2f; color: #c9ddae; }
+.texture-file-list small { display: block; font-size: 12px; color: #92a184; padding-top: 3px; }
+.agent-docs { max-width: 820px; padding: 38px 28px 100px; margin: auto; }
+.back-to-canvas { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 52px; color: #a3b294; font-size: 14px; }
+.agent-docs .eyebrow { display: block; }
+.agent-docs h1 { font-size: clamp(34px, 6vw, 60px); line-height: 1.08; letter-spacing: -2px; font-weight: 500; }
+.docs-intro { color: #a6b49b; max-width: 560px; line-height: 1.7; margin: 22px 0 25px; }
+.docs-downloads { display: flex; flex-wrap: wrap; gap: 12px; }
+.docs-downloads a { gap: 30px; }
+.agent-docs section { border-top: 1px solid #354031; margin-top: 42px; padding-top: 28px; }
+.agent-docs h2 { font-weight: 500; font-size: 22px; letter-spacing: -.5px; margin-bottom: 17px; }
+.agent-docs section p { font-size: 16px; color: #b0baa7; line-height: 1.8; margin: 14px 0; }
+.agent-docs code { color: #d1e8b8; font-family: var(--font-mono); font-size: .86em; overflow-wrap: anywhere; }
+.agent-docs pre { padding: 22px; background: #232a24; border: 1px solid #3b4c32; border-radius: 6px; line-height: 1.9; overflow-x: auto; }
+.agent-docs blockquote { border-left: 2px solid #b2d880; margin: 25px 0; padding: 5px 20px; color: #d0ddc1; line-height: 1.75; }
+@media (max-width: 1100px) { .api-link span { display: none; } .header-right { gap: 10px; } .license-pill { font-size: 12px; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes materialize { from { opacity: .2; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
 @media (max-width: 900px) {

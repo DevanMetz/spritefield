@@ -1,0 +1,10 @@
+# Spritefield
+
+A searchable catalog of royalty-free game sprites, icons, and textures with original-source URLs and per-asset licenses.
+
+- [Agent skill](/skills/spritefield-textures/SKILL.md)
+- [OpenAPI schema](/openapi.json)
+- [API guide](/agents)
+- [Find textures](/api/textures?q=wood&limit=5)
+
+Access follows the site's current privacy settings. WebMCP tools are available to authorized browser sessions. Preview images are not necessarily usable texture maps; resolve the detail URL for original downloads. Respect each returned license and attribution requirement.

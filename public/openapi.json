@@ -1,0 +1,445 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Spritefield Texture API",
+    "version": "1.0.0",
+    "description": "Discover royalty-free game textures and resolve original files. Access follows the Sites privacy policy; private deployments require an authorized session. There is no separate application API key. Preview images may be material renders, not texture maps. Inspect each result's license and attribution requirements."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Current Spritefield deployment"
+    }
+  ],
+  "paths": {
+    "/api/textures": {
+      "get": {
+        "operationId": "findTextures",
+        "summary": "Search for textures",
+        "description": "Uses weighted full-text relevance, related terms, and spelling correction. If no terms match, returns browsing suggestions with search.mode=discovery. Pagination is finite and never repeats assets.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Describe a material, color, or surface.",
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "default": ""
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Number of results per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Opaque nextCursor from the preceding response. Keep the same query.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Texture results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TextureSearch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Catalog unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/textures/{id}": {
+      "get": {
+        "operationId": "getTextureFiles",
+        "summary": "Resolve original texture files",
+        "description": "Poly Haven returns PBR map channels at the selected resolution. Other providers return the original image or archive and may not offer resolution selection. Preferred format can fall back per map; each file reports the actual format. Does not download the files.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Exact id returned by findTextures.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,159}$"
+            }
+          },
+          {
+            "name": "resolution",
+            "in": "query",
+            "required": false,
+            "description": "Preferred PBR map resolution.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1k",
+                "2k",
+                "4k",
+                "8k",
+                "16k"
+              ],
+              "default": "1k"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "Preferred map file format.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "jpg",
+                "png",
+                "exr"
+              ],
+              "default": "jpg"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original file URLs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TextureDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Texture not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Requested resolution unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Original provider unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Catalog unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "License": {
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "attributionRequired",
+          "attribution"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "attributionRequired": {
+            "type": "boolean"
+          },
+          "attribution": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Texture": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "provider",
+          "creator",
+          "tags",
+          "previewUrl",
+          "sourceUrl",
+          "license",
+          "dimensions",
+          "detailUrl"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "creator": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "previewUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "license": {
+            "$ref": "#/components/schemas/License"
+          },
+          "dimensions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "detailUrl": {
+            "type": "string",
+            "description": "Relative API URL for the texture."
+          }
+        }
+      },
+      "TextureSearch": {
+        "type": "object",
+        "required": [
+          "query",
+          "total",
+          "catalogTotal",
+          "count",
+          "nextCursor",
+          "search",
+          "textures"
+        ],
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "description": "Result count, or full texture count in discovery mode."
+          },
+          "catalogTotal": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "search": {
+            "type": "object",
+            "required": [
+              "mode",
+              "relatedTerms"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "ranked",
+                  "discovery"
+                ]
+              },
+              "relatedTerms": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "textures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Texture"
+            }
+          }
+        }
+      },
+      "TextureFile": {
+        "type": "object",
+        "required": [
+          "role",
+          "url",
+          "format",
+          "resolution"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "base_color, normal_opengl, normal_directx, roughness, displacement, ambient_occlusion, another available map role, or original."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "format": {
+            "type": "string"
+          },
+          "resolution": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "md5": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "TextureDetails": {
+        "type": "object",
+        "required": [
+          "texture",
+          "requestedResolution",
+          "files",
+          "availableResolutions",
+          "note"
+        ],
+        "properties": {
+          "texture": {
+            "$ref": "#/components/schemas/Texture"
+          },
+          "requestedResolution": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TextureFile"
+            }
+          },
+          "availableResolutions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "availableResolutions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

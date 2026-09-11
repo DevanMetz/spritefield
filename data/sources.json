@@ -19,6 +19,31 @@
       "licenseUrl": "https://polyhaven.com/license",
       "apiTermsUrl": "https://polyhaven.com/our-api",
       "notes": "API-provided original-host thumbnail URLs are material previews. Full texture maps are available at each source page. Provider credit is visible on the canvas and in the asset details."
+    },
+    {
+      "name": "Game-icons.net",
+      "url": "https://github.com/game-icons/icons",
+      "commit": "82d948812bfe3f269ef8f731dcdb07b08160edc4",
+      "licenseEvidenceUrl": "https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/license.txt",
+      "licenses": ["CC-BY-3.0", "CC0-1.0"],
+      "notes": "4,178 distinct original SVGs. Per-icon creator and license included; CC BY icons carry attribution text. Excludes badges and mixed-artist files without clear attribution. Every file verified against the pinned Git blob; no artwork duplicates found."
+    },
+    {
+      "name": "ambientCG",
+      "url": "https://ambientcg.com",
+      "metadataUrl": "https://ambientcg.com/api/v3/assets",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "license": "CC0-1.0",
+      "notes": "2,007 distinct materials. Official license covers the material previews and downloadable map sets. Two assets without standard previews/downloads were excluded. All previews and 270 sampled original archives were verified."
+    },
+    {
+      "name": "Texture Ninja",
+      "url": "https://texture.ninja",
+      "metadataUrl": "https://texture.ninja/api/textures",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creatorEvidenceUrl": "https://joost.gumroad.com/l/1032",
+      "license": "CC0-1.0",
+      "notes": "3,714 distinct photographic textures and alphas. Excludes reference photography and uncategorized files. All previews and 69 sampled originals were verified. These are not guaranteed to tile seamlessly."
     }
   ]
 }

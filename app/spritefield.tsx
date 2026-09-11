@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, Check, Copy, Info, LoaderCircle, Search, X, ImageOff, MoveUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Check, Copy, Code2, Info, LoaderCircle, Search, X, ImageOff, MoveUpRight } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Asset, CatalogPage } from "@/lib/asset";
+import { fetchTextureFiles, useAgentTools, type TextureFile } from "./use-agent-tools";
 
 function AssetImage({ asset, large = false }: { asset: Asset; large?: boolean }) {
   const [failed, setFailed] = useState(false);
@@ -18,6 +19,8 @@ function AssetImage({ asset, large = false }: { asset: Asset; large?: boolean })
 
 export default function Spritefield() {
   const [query, setQuery] = useState("");
+  const [kind, setKind] = useState("all");
+  const [activeKind, setActiveKind] = useState("all");
   const [activeQuery, setActiveQuery] = useState("");
   const [assets, setAssets] = useState<Asset[]>([]);
   const [total, setTotal] = useState(0);
@@ -30,6 +33,9 @@ export default function Spritefield() {
   const [about, setAbout] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
+  const [textureFiles, setTextureFiles] = useState<TextureFile[] | null>(null);
+  const [filesBusy, setFilesBusy] = useState(false);
+  const [filesError, setFilesError] = useState("");
   const [viewport, setViewport] = useState({ width: 1200, height: 900, scroll: 0 });
   const [virtualCount, setVirtualCount] = useState(0);
   const [baseIndex, setBaseIndex] = useState(0);
@@ -39,39 +45,12 @@ export default function Spritefield() {
   const generation = useRef(0);
   const busy = useRef(false);
   const previousFocus = useRef<HTMLElement | null>(null);
-  const currentView = useRef({ query: activeQuery, assets, matches, total, loading, error });
-  useEffect(() => { currentView.current = { query: activeQuery, assets, matches, total, loading, error }; }, [activeQuery, assets, matches, total, loading, error]);
-
-  useEffect(() => {
-    type WebTool = { name: string; title: string; description: string; inputSchema: object; annotations: { readOnlyHint: boolean; untrustedContentHint: boolean }; execute: (input: unknown) => Promise<unknown> };
-    const context = (document as Document & { modelContext?: { registerTool: (tool: WebTool, options: { signal: AbortSignal }) => void | Promise<void> } }).modelContext;
-    if (!context?.registerTool) return;
-    const lifecycle = new AbortController();
-    try {
-      void Promise.resolve(context.registerTool({
-        name: "search_assets", title: "Search the asset canvas",
-        description: "Search CC0 game sprites and textures, move matching assets to the start of the visible canvas, and return the closest results with their source and license links. An empty query resets the canvas.",
-        inputSchema: { type: "object", properties: { query: { type: "string", maxLength: 120 } }, required: ["query"], additionalProperties: false },
-        annotations: { readOnlyHint: false, untrustedContentHint: true },
-        async execute(value) {
-          if (!value || typeof value !== "object" || !("query" in value) || typeof value.query !== "string" || value.query.length > 120 || Object.keys(value).some((key) => key !== "query")) throw new Error("Provide a query string of at most 120 characters.");
-          const q = value.query.trim();
-          setSelected(null); setAbout(false); setQuery(q);
-          window.scrollTo({ top: 0, behavior: "instant" });
-          const deadline = Date.now() + 15000;
-          while (!lifecycle.signal.aborted && Date.now() < deadline) {
-            await new Promise((resolve) => setTimeout(resolve, 80));
-            const view = currentView.current;
-            if (view.query !== q || view.loading) continue;
-            if (view.error) throw new Error(view.error);
-            return { query: q, matches: view.matches, total: view.total, results: view.assets.slice(0, q ? Math.min(24, view.matches) : 24).map((asset) => ({ title: asset.title, creator: asset.creator, imageUrl: asset.imageUrl, sourceUrl: asset.sourceUrl, licenseUrl: asset.licenseUrl })) };
-          }
-          throw new Error("Search did not complete. Please try again.");
-        },
-      }, { signal: lifecycle.signal })).catch((error) => console.warn("Asset search tool unavailable", error));
-    } catch (error) { console.warn("Asset search tool unavailable", error); }
-    return () => lifecycle.abort();
-  }, []);
+  const currentView = useRef({ query: activeQuery, kind: activeKind, assets, matches, total, loading, error, selectedId: selected?.slug ?? null });
+  useEffect(() => { currentView.current = { query: activeQuery, kind: activeKind, assets, matches, total, loading, error, selectedId: selected?.slug ?? null }; }, [activeQuery, activeKind, assets, matches, total, loading, error, selected]);
+  useAgentTools(currentView, {
+    search(q, type) { setSelected(null); setAbout(false); setQuery(q); setKind(type); window.scrollTo({ top: 0, behavior: "instant" }); },
+    show(asset, files) { setAbout(false); openAsset(asset); setTextureFiles(files); },
+  });
 
   const columns = Math.max(2, Math.floor((viewport.width - 24 + 6) / 166));
   const rowHeight = (viewport.width - 24 - (columns - 1) * 6) / columns + 6;
@@ -92,7 +71,7 @@ export default function Spritefield() {
     setLoading(true);
     setError("");
     try {
-      const params = new URLSearchParams({ q });
+      const params = new URLSearchParams({ q, kind });
       if (pageCursor) params.set("cursor", pageCursor);
       const response = await fetch(`/api/assets?${params}`, { signal: controller.signal });
       if (!response.ok) throw new Error("The catalog couldn’t load. Your search is still here.");
@@ -101,6 +80,7 @@ export default function Spritefield() {
       setAssets((previous) => replace ? data.assets : [...previous, ...data.assets]);
       setTotal(data.total);
       setMatches(data.matches);
+      setActiveKind(kind);
       setCursor(data.nextCursor);
       setLoaded(true);
       if (replace) { setVirtualCount(data.assets.length); setBaseIndex(0); }
@@ -109,7 +89,7 @@ export default function Spritefield() {
     } finally {
       if (generation.current === currentGeneration) { busy.current = false; setLoading(false); }
     }
-  }, []);
+  }, [kind]);
 
   useEffect(() => {
     generation.current += 1;
@@ -147,7 +127,7 @@ export default function Spritefield() {
   }, []);
 
   useEffect(() => {
-    if (!loaded || loading || error || query.trim() !== activeQuery) return;
+    if (!loaded || loading || error || query.trim() !== activeQuery || activeKind !== kind) return;
     if (end >= assets.length - columns * 3 && cursor) void loadPage(activeQuery, cursor, false, generation.current);
     if (!cursor && assets.length && end >= count - columns * 4) setVirtualCount(count + columns * 24);
     // Rebase the scroll surface before browser layout limits, retaining the same sequence.
@@ -157,7 +137,7 @@ export default function Spritefield() {
       setVirtualCount((value) => Math.max(assets.length, value - skippedRows * columns));
       window.scrollTo({ top: viewport.scroll - skippedRows * rowHeight, behavior: "instant" });
     }
-  }, [loaded, loading, error, query, activeQuery, end, assets.length, columns, cursor, count, loadPage, viewport.scroll, rowHeight]);
+  }, [loaded, loading, error, query, activeQuery, activeKind, kind, end, assets.length, columns, cursor, count, loadPage, viewport.scroll, rowHeight]);
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
@@ -181,6 +161,16 @@ export default function Spritefield() {
   function openAsset(asset: Asset) {
     previousFocus.current = document.activeElement as HTMLElement;
     setSelected(asset); setCopied(false); setCopyError("");
+    setTextureFiles(null); setFilesError(""); setFilesBusy(false);
+  }
+
+  async function resolveFiles() {
+    if (!selected) return;
+    const id = selected.slug;
+    setFilesBusy(true); setFilesError("");
+    try { const result = await fetchTextureFiles(id); if (currentView.current.selectedId === id) setTextureFiles(result.files); }
+    catch (error) { if (currentView.current.selectedId === id) setFilesError(error instanceof Error ? error.message : "Files are unavailable."); }
+    finally { if (currentView.current.selectedId === id) setFilesBusy(false); }
   }
 
   async function copyUrl() {
@@ -198,16 +188,16 @@ export default function Spritefield() {
           <input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} maxLength={120} type="search" autoComplete="off" spellCheck={false} placeholder="Just start typing. Find your next world." aria-label="Search game sprites and textures" />
           {query ? <button className="search-clear" aria-label="Clear search" onClick={() => { setQuery(""); input.current?.focus(); }}><X size={17}/></button> : <kbd aria-hidden="true">/</kbd>}
         </div>
-        <div className="header-right"><span className="license-pill">CC0 <span>EVERYTHING</span></span><button className="icon-button" aria-label="About the catalog and licenses" onClick={() => setAbout(true)}><Info size={19}/></button></div>
+        <div className="header-right"><span className="license-pill">ROYALTY FREE</span><a className="api-link" href="/agents" aria-label="Agent skill and API"><Code2 size={18}/><span>API & skill</span></a><button className="icon-button" aria-label="About the catalog and licenses" onClick={() => setAbout(true)}><Info size={19}/></button></div>
       </header>
 
       <div className="canvas-caption">
         <div className="caption-title">{activeQuery ? <><span className="acid">{matches.toLocaleString()}</span> {matches === 1 ? "match" : "matches"} for <span className="query-label">“{activeQuery}”</span></> : <>A little bit of everything<span className="caption-separator">/</span><span>{total ? `${total.toLocaleString()} free assets` : "Opening the catalog"}</span></>}</div>
-        <span className="caption-hint">{activeQuery ? "CLOSEST MATCHES FIRST" : "FIND SOMETHING. MAKE SOMETHING."}</span>
+        {kind === "texture" ? <button className="texture-filter" onClick={() => setKind("all")}>Textures only <X size={13}/></button> : <span className="caption-hint">{activeQuery ? "CLOSEST MATCHES FIRST" : "FIND SOMETHING. MAKE SOMETHING."}</span>}
       </div>
 
       <div className="sr-only" role="status" aria-live="polite">{loaded ? `${total} assets. ${activeQuery ? `${matches} matches sorted first.` : "Type anywhere to search."}` : "Loading assets"}</div>
-      {activeQuery && loaded && matches === 0 && <div className="no-matches">No matches yet. Try “forest”, “sword”, or “stone”. Keep exploring below.</div>}
+      {activeQuery && loaded && matches === 0 && <div className="no-matches">No close match for this phrase. Here are some starting points to explore.</div>}
       {error && <div className="catalog-error" role="alert"><p>{error}</p><button onClick={() => cursor && loaded ? void loadPage(activeQuery, cursor, false, generation.current) : setAttempt((v) => v + 1)}>Try again</button></div>}
 
       {!assets.length && loading ? <div className="loading-grid" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }} aria-hidden="true">{Array.from({ length: columns * 5 }, (_, index) => <Skeleton className="asset-skeleton" key={index} />)}</div> : (
@@ -220,7 +210,7 @@ export default function Spritefield() {
               const isMatch = activeQuery && (baseIndex + position) % assets.length < matches;
               return <button key={`${activeQuery}-${position}-${asset.id}`} className={`asset-tile tone-${asset.id % 5} ${asset.kind} ${isMatch ? "is-match" : ""}`} aria-label={`View ${asset.title}, ${asset.pack}`} onClick={() => openAsset(asset)}>
                 <AssetImage asset={asset}/>
-                <span className="tile-type">{asset.kind === "texture" ? "MATERIAL" : "PNG"}</span>
+                <span className="tile-type">{asset.kind === "texture" ? "TEXTURE" : asset.format}</span>
                 <span className="tile-reveal"><span><strong>{asset.title}</strong><small>{asset.provider}</small></span><MoveUpRight size={17}/></span>
                 {isMatch && <span className="match-mark" aria-label="Search match"/>}
               </button>;
@@ -240,19 +230,21 @@ export default function Spritefield() {
           {selected && <>
             <span className="eyebrow">A PIECE OF YOUR NEXT GAME</span>
             <div className={`detail-preview ${selected.kind}`}><AssetImage key={selected.id} asset={selected} large/></div>
-            <div className="detail-heading"><span className="asset-format">{selected.format}</span><span className="cc0-badge">CC0 1.0</span></div>
+            <div className="detail-heading"><span className="asset-format">{selected.format}</span><span className="cc0-badge">{selected.licenseId ?? "CC0-1.0"}</span></div>
             <SheetTitle className="detail-title">{selected.title}</SheetTitle>
             <SheetDescription className="detail-description">{selected.pack}</SheetDescription>
-            <dl className="asset-facts"><div><dt>Made by</dt><dd>{selected.creator}</dd></div><div><dt>Collection</dt><dd>{selected.provider}</dd></div>{selected.width && selected.height ? <div><dt>{selected.kind === "texture" ? "Maps up to" : "Image size"}</dt><dd>{selected.width.toLocaleString()} × {selected.height.toLocaleString()} px</dd></div> : null}<div><dt>License</dt><dd><a href={selected.licenseUrl} target="_blank" rel="noreferrer">CC0 · Public domain <ArrowUpRight size={13}/></a></dd></div></dl>
-            <p className="license-explanation">Free for personal and commercial projects. No attribution required.</p>
+            <dl className="asset-facts"><div><dt>Made by</dt><dd>{selected.creator}</dd></div><div><dt>Collection</dt><dd>{selected.provider}</dd></div>{selected.width && selected.height ? <div><dt>{selected.kind === "texture" ? "Original size" : "Image size"}</dt><dd>{selected.width.toLocaleString()} × {selected.height.toLocaleString()} px</dd></div> : null}<div><dt>License</dt><dd><a href={selected.licenseUrl} target="_blank" rel="noreferrer">{selected.licenseId ?? "CC0-1.0"} <ArrowUpRight size={13}/></a></dd></div></dl>
+            <p className="license-explanation">{selected.attributionRequired ? "Free for personal and commercial projects. Credit the artist when using this asset." : "Free for personal and commercial projects. No attribution required."}{selected.attributionRequired && <span className="attribution-text">{selected.attribution}</span>}</p>
             <div className="asset-tags">{selected.tags.slice(0, 10).map((tag) => <button key={tag} onClick={() => { setSelected(null); setQuery(tag); }}>{tag}</button>)}</div>
-            <div className="detail-actions"><a className="primary-link" href={selected.sourceUrl} target="_blank" rel="noreferrer">{selected.kind === "texture" ? "Get texture maps" : "Get this asset"}<ArrowUpRight size={18}/></a><a className="secondary-link" href={selected.imageUrl} target="_blank" rel="noreferrer">{selected.kind === "texture" ? "Open material preview" : "Open original PNG"}<ArrowUpRight size={16}/></a><button className="copy-button" onClick={() => void copyUrl()}>{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? "Image URL copied" : "Copy image URL"}</button>{copyError && <p role="status">{copyError}</p>}</div>
-            <p className="source-note">{selected.kind === "texture" ? "The canvas shows a material preview. Get the original texture maps from Poly Haven." : "Original PNGs may contain a single sprite, animation frames, a tileset, or a background."}</p>
+            <div className="detail-actions">{selected.kind === "texture" ? <button className="primary-link" onClick={() => void resolveFiles()} disabled={filesBusy}>{filesBusy ? "Finding original files…" : "Get original files"}{filesBusy ? <LoaderCircle className="spin" size={18}/> : <ArrowDown size={18}/>}</button> : <a className="primary-link" href={selected.imageUrl} target="_blank" rel="noreferrer">Open original {selected.format}<ArrowUpRight size={18}/></a>}<a className="secondary-link" href={selected.sourceUrl} target="_blank" rel="noreferrer">Visit the source<ArrowUpRight size={16}/></a><button className="copy-button" onClick={() => void copyUrl()}>{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? "Image URL copied" : "Copy image URL"}</button>{copyError && <p role="status">{copyError}</p>}</div>
+            {filesError && <p className="source-note" role="alert">{filesError}</p>}
+            {textureFiles && <div className="texture-file-list" aria-label="Original texture downloads">{textureFiles.length ? textureFiles.map((file) => <a key={file.url} href={file.url} target="_blank" rel="noreferrer"><span>{file.role.replaceAll("_", " ")}<small>{file.format.toUpperCase()} · {file.resolution}{file.bytes ? ` · ${(file.bytes / 1048576).toFixed(1)} MB` : ""}</small></span><ArrowUpRight size={16}/></a>) : <p>Visit the source for available downloads.</p>}</div>}
+            <p className="source-note">{selected.kind === "texture" ? "Preview images may show a rendered material or a photograph. Original files and map sets come from the source; photographic textures may need tiling." : "Original files may contain an icon, a single sprite, animation frames, a tileset, or a background."}</p>
           </>}
         </SheetContent>
       </Sheet>
 
-      <Dialog open={about} onOpenChange={setAbout}><DialogContent className="about-dialog"><span className="eyebrow">THE OPEN ASSET CANVAS</span><DialogTitle className="about-title">Small pixels.<br/>Endless possibilities.</DialogTitle><DialogDescription className="about-description">A collection of {total ? total.toLocaleString() : "free"} game assets, ready for whatever you’re making.</DialogDescription><div className="about-body"><p>Start typing anywhere. The closest matches move to the top left; everything else stays in the canvas. Press Escape to clear your search.</p><p>Every indexed asset is released under CC0. Images load directly from their original hosts, and each asset links to its source and license.</p><div className="source-links"><a href="https://github.com/sparklinlabs/superpowers-asset-packs" target="_blank" rel="noreferrer"><span>Superpowers asset packs<small>Pixel-boy & Sparklin Labs</small></span><ArrowUpRight size={18}/></a><a href="https://polyhaven.com" target="_blank" rel="noreferrer"><span>Poly Haven<small>Community-made PBR textures</small></span><ArrowUpRight size={18}/></a></div><p className="about-footnote">This is a curated catalog, not every free asset on the internet. After the last asset, the canvas loops. Original hosts control image availability.</p></div></DialogContent></Dialog>
+      <Dialog open={about} onOpenChange={setAbout}><DialogContent className="about-dialog"><span className="eyebrow">THE OPEN ASSET CANVAS</span><DialogTitle className="about-title">Small pixels.<br/>Endless possibilities.</DialogTitle><DialogDescription className="about-description">Royalty-free sprites, icons, and textures for whatever you’re making.</DialogDescription><div className="about-body"><p>Start typing anywhere. Search uses related terms and typo correction; the closest matches move to the top left. Press Escape to clear your search.</p><p>Images load directly from their original hosts. CC0 assets need no attribution; CC BY assets require credit to their creators. Each asset includes its source, exact license, and any credit text.</p><div className="source-links"><a href="https://github.com/sparklinlabs/superpowers-asset-packs" target="_blank" rel="noreferrer"><span>Superpowers asset packs<small>Pixel-boy & Sparklin Labs · CC0</small></span><ArrowUpRight size={18}/></a><a href="https://polyhaven.com" target="_blank" rel="noreferrer"><span>Poly Haven<small>Community-made PBR textures · CC0</small></span><ArrowUpRight size={18}/></a><a href="https://game-icons.net" target="_blank" rel="noreferrer"><span>Game-icons.net<small>Individual artists credited per icon · CC BY 3.0 / CC0</small></span><ArrowUpRight size={18}/></a><a href="https://ambientcg.com" target="_blank" rel="noreferrer"><span>ambientCG<small>Lennart Demes · CC0</small></span><ArrowUpRight size={18}/></a><a href="https://texture.ninja" target="_blank" rel="noreferrer"><span>Texture Ninja<small>Joost Vanhoutte · CC0</small></span><ArrowUpRight size={18}/></a><a href="/agents"><span>Agent skill & API<small>Search and get original texture files</small></span><ArrowUpRight size={18}/></a></div><p className="about-footnote">This is a curated catalog. After the last asset, the canvas loops. Original hosts control image availability.</p></div></DialogContent></Dialog>
     </main>
   );
 }
