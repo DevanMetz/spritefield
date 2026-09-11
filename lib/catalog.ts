@@ -72,9 +72,13 @@ export async function searchCatalog(query: string, kind: string, cursorValue: st
 }
 
 export async function getTextureAsset(id: string): Promise<Asset | null> {
+  return getAsset(id, "texture");
+}
+
+export async function getAsset(id: string, kind: Asset["kind"]): Promise<Asset | null> {
   const db = database();
   initialized ??= seedCatalog(db).catch((error) => { initialized = undefined; throw error; });
   await initialized;
-  const row = await db.prepare("SELECT payload FROM assets WHERE slug = ? AND kind = 'texture'").bind(id).first<{ payload: string }>();
+  const row = await db.prepare("SELECT payload FROM assets WHERE slug = ? AND kind = ?").bind(id, kind).first<{ payload: string }>();
   return row ? JSON.parse(row.payload) as Asset : null;
 }

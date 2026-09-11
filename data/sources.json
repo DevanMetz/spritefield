@@ -1,5 +1,5 @@
 {
-  "reviewedAt": "2026-09-10",
+  "reviewedAt": "2026-09-11",
   "sources": [
     {
       "name": "Superpowers asset packs",
@@ -18,14 +18,19 @@
       "license": "CC0 1.0",
       "licenseUrl": "https://polyhaven.com/license",
       "apiTermsUrl": "https://polyhaven.com/our-api",
-      "notes": "API-provided original-host thumbnail URLs are material previews. Full texture maps are available at each source page. Provider credit is visible on the canvas and in the asset details."
+      "notes": "859 PBR textures and 521 individual 3D models. Original-host thumbnail URLs are previews. All model thumbnails and original-file manifests verified. Original model downloads include companion textures and geometry resources; provider credit is visible on the canvas and in asset details.",
+      "modelMetadataUrl": "https://api.polyhaven.com/assets?t=models",
+      "verifiedModels": 521
     },
     {
       "name": "Game-icons.net",
       "url": "https://github.com/game-icons/icons",
       "commit": "82d948812bfe3f269ef8f731dcdb07b08160edc4",
       "licenseEvidenceUrl": "https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/license.txt",
-      "licenses": ["CC-BY-3.0", "CC0-1.0"],
+      "licenses": [
+        "CC-BY-3.0",
+        "CC0-1.0"
+      ],
       "notes": "4,178 distinct original SVGs. Per-icon creator and license included; CC BY icons carry attribution text. Excludes badges and mixed-artist files without clear attribution. Every file verified against the pinned Git blob; no artwork duplicates found."
     },
     {
@@ -44,6 +49,15 @@
       "creatorEvidenceUrl": "https://joost.gumroad.com/l/1032",
       "license": "CC0-1.0",
       "notes": "3,714 distinct photographic textures and alphas. Excludes reference photography and uncategorized files. All previews and 69 sampled originals were verified. These are not guaranteed to tile seamlessly."
+    },
+    {
+      "name": "Kenney",
+      "url": "https://kenney.nl/assets",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidenceUrl": "https://kenney.nl/support",
+      "verifiedPacks": 203,
+      "notes": "50 3D model packs, 144 sprite/UI packs, and 9 texture packs. Every official source page, original preview, and public ZIP URL verified. Packs are indexed once and labeled as packs; assetCount is the creator-advertised count, not an independently verified count of unique files. Internal archive formats are not assumed."
     }
   ]
 }

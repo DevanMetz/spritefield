@@ -1,5 +1,7 @@
 import type { Asset } from "./asset";
 import { getTextureAsset } from "./catalog";
+import { AssetFileError as TextureError, polyHavenFiles } from "./polyhaven";
+export { AssetFileError as TextureError } from "./polyhaven";
 
 export function textureSummary(asset: Asset) {
   return {
@@ -7,42 +9,12 @@ export function textureSummary(asset: Asset) {
     tags: asset.tags, previewUrl: asset.imageUrl, sourceUrl: asset.sourceUrl,
     license: { id: asset.licenseId ?? "CC0-1.0", url: asset.licenseUrl, attributionRequired: asset.attributionRequired ?? false, attribution: asset.attribution ?? null },
     dimensions: asset.width && asset.height ? [asset.width, asset.height] : null,
+    isPack: asset.isPack ?? false, assetCount: asset.assetCount ?? null,
     detailUrl: `/api/textures/${asset.slug}`,
   };
 }
 
-export class TextureError extends Error {
-  constructor(message: string, public status: number, public details: object = {}) { super(message); }
-}
-
-type FileLink = { url: string; size?: number; md5?: string };
-type ProviderFiles = Record<string, Record<string, Record<string, FileLink>>>;
-const cache = new Map<string, { expires: number; value: ProviderFiles }>();
-const inFlight = new Map<string, Promise<ProviderFiles>>();
 const mapRoles: Record<string, string> = { Diffuse: "base_color", diff: "base_color", nor_gl: "normal_opengl", nor_dx: "normal_directx", Rough: "roughness", rough: "roughness", AO: "ambient_occlusion", Displacement: "displacement", disp: "displacement", arm: "occlusion_roughness_metallic", Metal: "metallic", metal: "metallic", bump: "bump", alpha: "alpha", translucency: "translucency", spec: "specular" };
-
-async function providerFiles(id: string): Promise<ProviderFiles> {
-  const cached = cache.get(id);
-  if (cached && cached.expires > Date.now()) return cached.value;
-  const pending = inFlight.get(id);
-  if (pending) return pending;
-  const load = (async () => {
-    try {
-      const response = await fetch(`https://api.polyhaven.com/files/${encodeURIComponent(id)}`, { headers: { "User-Agent": "Spritefield/1.0 (texture discovery)" }, signal: AbortSignal.timeout(10000) });
-      if (!response.ok) throw new TextureError("The texture provider is temporarily unavailable. Use the source page or retry later.", 502);
-      const value = await response.json() as ProviderFiles;
-      if (!value || typeof value !== "object" || Array.isArray(value)) throw new TextureError("The texture provider returned an invalid response.", 502);
-      if (cache.size >= 100) cache.delete(cache.keys().next().value!);
-      cache.set(id, { value, expires: Date.now() + 3600000 });
-      return value;
-    } catch (error) {
-      if (error instanceof TextureError) throw error;
-      throw new TextureError("The texture provider did not respond. Please retry later.", 502);
-    } finally { inFlight.delete(id); }
-  })();
-  inFlight.set(id, load);
-  return load;
-}
 
 export async function textureDetails(id: string, resolution: string, preferredFormat: string) {
   const asset = await getTextureAsset(id);
@@ -50,7 +22,7 @@ export async function textureDetails(id: string, resolution: string, preferredFo
   if (asset.provider !== "Poly Haven") {
     return { texture: textureSummary(asset), requestedResolution: resolution, files: asset.downloadUrl ? [{ role: "original", url: asset.downloadUrl, format: asset.format, resolution: "original" }] : [], availableResolutions: [], note: "This provider supplies an original image or archive. Resolution selection applies to Poly Haven maps; use sourceUrl for other options." };
   }
-  const data = await providerFiles(id.replace(/^polyhaven-/, ""));
+  const data = await polyHavenFiles(id.replace(/^polyhaven-/, ""));
   const availableResolutions = [...new Set(Object.entries(data).filter(([name]) => mapRoles[name]).flatMap(([, sizes]) => Object.keys(sizes)))].sort((a, b) => parseInt(a) - parseInt(b));
   const files = Object.entries(data).flatMap(([name, sizes]) => {
     if (!mapRoles[name] || !sizes[resolution]) return [];

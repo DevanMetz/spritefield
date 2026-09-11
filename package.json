@@ -21,6 +21,7 @@
     "db:generate": "drizzle-kit generate",
     "typecheck": "tsc --noEmit",
     "catalog:refresh": "node scripts/import-catalog.mjs",
+    "catalog:refresh-models": "node scripts/import-models.mjs",
     "api:generate": "node scripts/write-openapi.mjs"
   },
   "dependencies": {

@@ -2,7 +2,7 @@ export type Asset = {
   id: number;
   slug: string;
   title: string;
-  kind: "sprite" | "texture";
+  kind: "sprite" | "texture" | "model";
   imageUrl: string;
   sourceUrl: string;
   licenseUrl: string;
@@ -17,6 +17,11 @@ export type Asset = {
   attributionRequired?: boolean;
   attribution?: string;
   downloadUrl?: string;
+  providerAssetId?: string;
+  modelFormats?: string[];
+  polycount?: number;
+  isPack?: boolean;
+  assetCount?: number;
 };
 
 export type CatalogPage = {

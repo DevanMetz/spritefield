@@ -1,11 +1,14 @@
 # Spritefield
 
-A searchable catalog of royalty-free game sprites, icons, and textures with original-source URLs and per-asset licenses.
+A searchable catalog of royalty-free game sprites, icons, textures, and 3D models with original-source URLs and per-asset licenses. Individual assets and complete packs are labeled separately.
 
 - [Agent skill](/skills/spritefield-textures/SKILL.md)
 - [OpenAPI schema](/openapi.json)
 - [API guide](/agents)
 - [Find textures](/api/textures?q=wood&limit=5)
+- [Find 3D models](/api/models?q=chair&limit=5)
 - [Open-source repository](https://github.com/DevanMetz/spritefield)
 
 The hosted site and API are public without an application API key. If hosting protections challenge an automated client, use the browser WebMCP tools. Self-hosted copies may have different access settings. Preview images are not necessarily usable texture maps; resolve the detail URL for original downloads. Respect each returned license and attribution requirement.
+
+Use find_models and get_model_files for models. The model detail endpoint returns the mesh and every required resource with its relative path, or a complete pack archive. Preserve all companion files and folders. Resolution refers to texture size, not polygon count.

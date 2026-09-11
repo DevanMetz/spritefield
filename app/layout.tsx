@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Spritefield — an endless canvas of free game assets",
-  description: "Explore royalty-free game sprites, icons, and textures. Type anywhere to search thousands of original-source assets, with an API and skill for agents.",
+  description: "Explore royalty-free game sprites, icons, textures, and 3D models. Type anywhere to search thousands of original-source assets, with APIs and a skill for agents.",
   other: {
     "codex-preview": "development",
   },

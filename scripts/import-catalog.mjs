@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 // The sprite collection is pinned to the creator's reviewed CC0 commit.
 // Preserve its verified records while refreshing the public Poly Haven catalog.
 const previous = JSON.parse(readFileSync("data/catalog.json", "utf8"));
-const preserved = previous.assets.filter((asset) => asset.provider !== "Poly Haven");
+const preserved = previous.assets.filter((asset) => !(asset.provider === "Poly Haven" && asset.kind === "texture"));
 const response = await fetch("https://api.polyhaven.com/assets?t=textures", {
   headers: { "User-Agent": "Spritefield/1.0 (CC0 asset catalog)" },
   signal: AbortSignal.timeout(30000),

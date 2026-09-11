@@ -2,6 +2,9 @@ import type { Asset } from "./asset";
 
 const stopWords = new Set("a an the and or for of to in with without me my you your please find show give get want need looking something some any free royalty asset assets texture textures image images background backgrounds like style type game games make making that this is are it really very can could would".split(" "));
 const related: Record<string, string[]> = {
+  "3d": ["model", "mesh"], model: ["3d", "mesh"], mesh: ["3d", "model"],
+  furniture: ["chair", "table", "sofa", "cabinet"], chair: ["seat", "armchair", "stool"],
+  vehicle: ["car", "truck", "bus", "train"], lowpoly: ["low", "poly", "kenney"],
   forest: ["tree", "leaves", "moss", "woodland"], jungle: ["tropical", "leaves", "palm", "forest"],
   nature: ["grass", "tree", "flower", "rock"], garden: ["flower", "plant", "grass"],
   grass: ["lawn", "meadow", "turf"], dirt: ["soil", "mud", "ground"], ground: ["terrain", "soil", "gravel"],

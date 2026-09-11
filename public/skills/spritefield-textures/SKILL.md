@@ -1,13 +1,19 @@
 ---
 name: spritefield-textures
-description: Find royalty-free game textures through Spritefield, inspect source licenses, and retrieve original image or PBR-map URLs. Use when a user needs textures, materials, or texture packs for a game or 3D scene.
+description: Find royalty-free game textures and 3D models through Spritefield, inspect source licenses, and retrieve original images, PBR maps, meshes, and companion files. Use when a user needs textures, materials, model packs, or 3D props for a game or scene.
 ---
 
-# Find textures with Spritefield
+# Find textures and 3D models with Spritefield
 
 Site: https://spritefield-metzd.devanmetz.chatgpt.site
 
 Use the site's WebMCP tools when working in an authorized browser session. `find_textures` searches and displays the texture results; `get_texture_maps` retrieves original file URLs for a returned texture id. `search_assets` also explores sprites and game icons.
+
+For 3D models, use `find_models` followed by `get_model_files`. Search returns formats, polygon counts where known, and `isPack`/`assetCount`. A pack is one catalog entry; its creator-advertised asset count is not an independently verified count of unique models.
+
+HTTP equivalents are `GET /api/models?q=wooden%20chair&limit=12` and `GET /api/models/{id}?resolution=1k&format=gltf`. Limits and cursor rules match texture search. Copy exact returned ids. For Poly Haven, select a returned format (`gltf`, `blend`, `fbx`, or `usd`); model packs return a ZIP. On 422, use the returned available formats/resolutions.
+
+For an individual model, download its main file and every companion resource to the returned relative `path`, preserving folders. A .gltf alone is generally incomplete: keep its .bin and texture files together. The resolution selects texture size, not mesh detail. Never claim that a preview is a usable 3D model, or that a ZIP's internal formats were verified when only its archive URL was checked. Inspect license and format suitability before integration.
 
 For HTTP clients with access to the site, use these read-only JSON endpoints:
 
