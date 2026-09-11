@@ -1,0 +1,24 @@
+{
+  "reviewedAt": "2026-09-10",
+  "sources": [
+    {
+      "name": "Superpowers asset packs",
+      "creator": "Pixel-boy / Sparklin Labs",
+      "url": "https://github.com/sparklinlabs/superpowers-asset-packs",
+      "commit": "e8674a03ab4456802f71f848c4df79eccca23f7a",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://github.com/sparklinlabs/superpowers-asset-packs/blob/e8674a03ab4456802f71f848c4df79eccca23f7a/LICENSE.txt",
+      "verifiedPngUrls": 1248,
+      "notes": "Original PNG header and dimensions verified for every indexed sprite URL. Includes individual sprites, animation sheets, tilesets, and backgrounds. Excludes previews, screenshots, concepts, and 3D packs. Names and tags derive from creator paths."
+    },
+    {
+      "name": "Poly Haven",
+      "url": "https://polyhaven.com",
+      "metadataUrl": "https://api.polyhaven.com/assets?t=textures",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "apiTermsUrl": "https://polyhaven.com/our-api",
+      "notes": "API-provided original-host thumbnail URLs are material previews. Full texture maps are available at each source page. Provider credit is visible on the canvas and in the asset details."
+    }
+  ]
+}

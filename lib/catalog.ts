@@ -1,0 +1,60 @@
+import { env } from "cloudflare:workers";
+import catalog from "@/data/catalog.json";
+import type { Asset, CatalogPage } from "./asset";
+import { decodeCursor, encodeCursor, toFtsQuery } from "./search";
+
+let initialized: Promise<void> | undefined;
+
+function database(): D1Database {
+  const binding = (env as unknown as { DB?: D1Database }).DB;
+  if (!binding) throw new Error("Catalog database is unavailable");
+  return binding;
+}
+
+async function seedCatalog(db: D1Database): Promise<void> {
+  const existing = await db.prepare("SELECT value FROM catalog_state WHERE key = 'revision'").first<{ value: string }>();
+  if (existing?.value === catalog.revision) return;
+  // Only trusted, bundled CC0 metadata is seeded. Schema changes live in migrations.
+  const rows = catalog.assets as Asset[];
+  for (let offset = 0; offset < rows.length; offset += 60) {
+    await db.batch(rows.slice(offset, offset + 60).map((asset) => db.prepare(
+      "INSERT INTO assets (id, slug, name, tags, pack, creator, kind, payload) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET slug=excluded.slug, name=excluded.name, tags=excluded.tags, pack=excluded.pack, creator=excluded.creator, kind=excluded.kind, payload=excluded.payload",
+    ).bind(asset.id, asset.slug, asset.title, asset.tags.join(" "), asset.pack, asset.creator, asset.kind, JSON.stringify(asset))));
+  }
+  await db.prepare("DELETE FROM assets WHERE id NOT IN (SELECT value FROM json_each(?))").bind(JSON.stringify(rows.map((asset) => asset.id))).run();
+  await db.prepare("PRAGMA optimize").run();
+  await db.prepare("INSERT INTO catalog_state (key, value) VALUES ('revision', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(catalog.revision).run();
+}
+
+export async function searchCatalog(query: string, kind: string, cursorValue: string | null): Promise<CatalogPage> {
+  const db = database();
+  initialized ??= seedCatalog(db).catch((error) => { initialized = undefined; throw error; });
+  await initialized;
+  const expression = toFtsQuery(query);
+  const cursor = decodeCursor(cursorValue, query, kind);
+  const filter = kind === "all" ? "" : " AND a.kind = ?";
+  const filterArgs = kind === "all" ? [] : [kind];
+  const count = await db.prepare(`SELECT count(*) AS total FROM assets a WHERE 1=1${filter}`).bind(...filterArgs).first<{ total: number }>();
+  const matchCount = expression ? await db.prepare(`SELECT count(*) AS total FROM assets_fts JOIN assets a ON a.id=assets_fts.rowid WHERE assets_fts MATCH ?${filter}`).bind(expression, ...filterArgs).first<{ total: number }>() : null;
+  const limit = 96;
+  type Row = { id: number; payload: string; score?: number; phase: "match" | "rest" };
+  const rows: Row[] = [];
+  if (expression && cursor?.phase !== "rest") {
+    const ranked = await db.prepare(`SELECT a.id, a.payload, bm25(assets_fts, 12.0, 4.0, 2.0, 1.0) AS score FROM assets_fts JOIN assets a ON a.id=assets_fts.rowid WHERE assets_fts MATCH ?${filter} ${cursor ? "AND (bm25(assets_fts,12.0,4.0,2.0,1.0) > ? OR (bm25(assets_fts,12.0,4.0,2.0,1.0) = ? AND a.id > ?))" : ""} ORDER BY score ASC, a.id ASC LIMIT ?`).bind(expression, ...filterArgs, ...(cursor ? [cursor.rank, cursor.rank, cursor.id] : []), limit + 1).all<Row>();
+    rows.push(...ranked.results.map((row) => ({ ...row, phase: "match" as const })));
+  }
+  if (rows.length <= limit) {
+    const rest = await db.prepare(`SELECT a.id, a.payload FROM assets a WHERE a.id > ?${filter} ${expression ? "AND a.id NOT IN (SELECT rowid FROM assets_fts WHERE assets_fts MATCH ?)" : ""} ORDER BY a.id ASC LIMIT ?`).bind(cursor?.phase === "rest" ? cursor.id : 0, ...filterArgs, ...(expression ? [expression] : []), limit + 1 - rows.length).all<Row>();
+    rows.push(...rest.results.map((row) => ({ ...row, phase: "rest" as const })));
+  }
+  const hasMore = rows.length > limit;
+  const page = rows.slice(0, limit);
+  const last = page.at(-1);
+  return {
+    assets: page.map((row) => JSON.parse(row.payload) as Asset),
+    total: count?.total ?? 0,
+    matches: matchCount?.total ?? 0,
+    nextCursor: hasMore && last ? encodeCursor({ phase: last.phase, rank: last.score ?? 0, id: last.id, query, kind }) : null,
+    revision: catalog.revision,
+  };
+}
