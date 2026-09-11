@@ -16,7 +16,7 @@ function database(): D1Database {
 async function seedCatalog(db: D1Database): Promise<void> {
   const existing = await db.prepare("SELECT value FROM catalog_state WHERE key = 'revision'").first<{ value: string }>();
   if (existing?.value === catalog.revision) return;
-  // Only trusted, bundled CC0 metadata is seeded. Schema changes live in migrations.
+  // Only trusted, bundled metadata is seeded. Schema changes live in migrations.
   const rows = catalog.assets as Asset[];
   for (let offset = 0; offset < rows.length; offset += 500) {
     // One JSON-bound statement per chunk avoids thousands of D1 subrequests.

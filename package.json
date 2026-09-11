@@ -1,7 +1,14 @@
 {
-  "name": "site-creator-vinext-starter",
+  "name": "spritefield",
   "version": "0.1.0",
   "private": true,
+  "description": "An endless searchable canvas of royalty-free game sprites, icons, and textures.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DevanMetz/spritefield.git"
+  },
+  "homepage": "https://spritefield-metzd.devanmetz.chatgpt.site",
   "engines": {
     "node": ">=22.13.0"
   },
@@ -11,7 +18,10 @@
     "build": "vinext build",
     "start": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 127.0.0.1 --inspector-port 0",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "typecheck": "tsc --noEmit",
+    "catalog:refresh": "node scripts/import-catalog.mjs",
+    "api:generate": "node scripts/write-openapi.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

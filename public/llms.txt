@@ -6,5 +6,6 @@ A searchable catalog of royalty-free game sprites, icons, and textures with orig
 - [OpenAPI schema](/openapi.json)
 - [API guide](/agents)
 - [Find textures](/api/textures?q=wood&limit=5)
+- [Open-source repository](https://github.com/DevanMetz/spritefield)
 
-Access follows the site's current privacy settings. WebMCP tools are available to authorized browser sessions. Preview images are not necessarily usable texture maps; resolve the detail URL for original downloads. Respect each returned license and attribution requirement.
+The hosted site and API are public without an application API key. If hosting protections challenge an automated client, use the browser WebMCP tools. Self-hosted copies may have different access settings. Preview images are not necessarily usable texture maps; resolve the detail URL for original downloads. Respect each returned license and attribution requirement.

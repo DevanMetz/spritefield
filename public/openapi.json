@@ -3,7 +3,7 @@
   "info": {
     "title": "Spritefield Texture API",
     "version": "1.0.0",
-    "description": "Discover royalty-free game textures and resolve original files. Access follows the Sites privacy policy; private deployments require an authorized session. There is no separate application API key. Preview images may be material renders, not texture maps. Inspect each result's license and attribution requirements."
+    "description": "Discover royalty-free game textures and resolve original files. The hosted site is public with no application API key; self-hosted copies may have different access settings. If hosting protections challenge automated requests, use the browser WebMCP tools. Preview images may be material renders, not texture maps. Inspect each result's license and attribution requirements."
   },
   "servers": [
     {

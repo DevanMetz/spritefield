@@ -15,7 +15,7 @@ For HTTP clients with access to the site, use these read-only JSON endpoints:
 - `GET /api/textures/{id}?resolution=1k&format=jpg` resolves original downloads. Copy the exact returned id; do not construct filenames. Poly Haven returns separate PBR maps with actual format, size, and map role. Other providers return their original image or texture-set archive.
 - Follow `nextCursor` with the same query to get another page. Stop when it is null. Discovery fallback is identified by `search.mode: discovery`; do not present those results as literal matches.
 
-The site may be private. REST requests share its access policy; if they return a login page or 401/403, use the signed-in browser tools or ask for access. Do not extract browser cookies or invent an API key.
+The hosted site and API are public with no application API key. If hosting protections challenge an automated request, use the browser tools. A self-hosted copy may be private; if it returns a login page or 401/403, use an authorized browser session or ask for access. Do not extract browser cookies or invent an API key.
 
 Start with material, color, and surface words. Search handles related terms and common spelling mistakes. Compare previews and tags before choosing; semantic relevance and seamless tiling are not guaranteed. A material preview is not a usable base-color texture.
 
