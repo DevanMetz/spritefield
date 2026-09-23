@@ -6,6 +6,8 @@ An endless, searchable canvas of royalty-free game sprites, icons, textures, and
 
 ![Spritefield's searchable canvas of sprites, textures, and 3D assets](docs/images/overview.png)
 
+Asset previews retain their creators' licenses; see [asset licenses and attribution](ASSET_LICENSES.md).
+
 ## What is included
 
 - 12,730 catalog entries: 5,570 sprite/icon entries, 6,589 texture entries, and 571 model entries. This includes 203 complete packs, each indexed once.
