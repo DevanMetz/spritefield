@@ -2,7 +2,9 @@
 
 An endless, searchable canvas of royalty-free game sprites, icons, textures, and 3D models. Type anywhere to move the closest matches to the top left, or filter by asset type. Previews load directly from their original hosts.
 
-[Live site](https://spritefield-metzd.devanmetz.chatgpt.site) · [API guide](https://spritefield-metzd.devanmetz.chatgpt.site/agents) · [OpenAPI](https://spritefield-metzd.devanmetz.chatgpt.site/openapi.json) · [Agent skill](public/skills/spritefield-textures/SKILL.md)
+[Live site](https://spritefield-metzd.devanmetz.chatgpt.site) · [API guide](https://spritefield-metzd.devanmetz.chatgpt.site/agents) · [OpenAPI](https://spritefield-metzd.devanmetz.chatgpt.site/openapi.json) · [Agent skill](public/skills/spritefield-textures/SKILL.md) · [Contributing](CONTRIBUTING.md)
+
+![Spritefield's searchable canvas of sprites, textures, and 3D assets](docs/images/overview.png)
 
 ## What is included
 
@@ -86,4 +88,4 @@ Spritefield code is available under the [MIT License](LICENSE). Third-party soft
 
 ## Contributing
 
-Open an issue or pull request with a concrete change. Run the type check and production build before submitting. For catalog additions, include original HTTPS URLs, creator and source information, explicit license evidence, and appropriate attribution. Avoid duplicate previews, alternate resolutions counted as new assets, and assets with unclear reuse rights. Do not commit credentials, downloaded artwork, or local database files.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local checks, catalog licensing requirements, and pull request guidance.
