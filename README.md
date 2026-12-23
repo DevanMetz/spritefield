@@ -10,9 +10,9 @@ Asset previews retain their creators' licenses; see [asset licenses and attribut
 
 ## What is included
 
-- 12,730 catalog entries: 5,570 sprite/icon entries, 6,589 texture entries, and 571 model entries. This includes 203 complete packs, each indexed once.
-- 521 individual Poly Haven models and 50 Kenney model packs, with original previews and downloads.
-- Sources: Superpowers, Game-icons.net, Poly Haven, ambientCG, Texture Ninja, and Kenney.
+- 12,733 catalog entries: 5,570 sprite/icon entries, 6,589 texture entries, and 574 model entries. This includes 206 complete packs, each indexed once.
+- 521 individual Poly Haven models, 50 Kenney model packs, and 3 Horrd model packs, with original previews and downloads.
+- Sources: Superpowers, Game-icons.net, Poly Haven, ambientCG, Texture Ninja, Kenney, and Horrd.
 - Weighted SQLite FTS5 search, related terms, typo tolerance, and clearly labeled discovery fallback.
 - A virtualized grid, lazy image loading, cursor pagination, and continuous scrolling. Once the catalog ends, the canvas loops through the collection again.
 - A texture API that returns source/license information and resolves original images, archives, or individual PBR maps.
@@ -62,7 +62,7 @@ The hosted site and API are public and have no application API key. Hosting prot
 
 Search returns exact IDs to pass to the detail endpoint. Follow `nextCursor` using the same query. `search.mode: discovery` means browsing suggestions, not literal matches. Original maps include their actual format, size, resolution, and map role; other providers return original images or archives. See [the full schema](public/openapi.json) for limits and errors.
 
-For models, download the main file and every companion resource, preserving the returned relative `path`. glTF generally needs its .bin and texture files. Model resolution selects texture size, not mesh complexity. Kenney entries are complete ZIP packs; `isPack` distinguishes these from individual models, and `assetCount` preserves the creator's advertised count. Internal archive formats have not been independently verified.
+For models, download the main file and every companion resource, preserving the returned relative `path`. glTF generally needs its .bin and texture files. Model resolution selects texture size, not mesh complexity. Kenney and Horrd entries are complete ZIP packs; `isPack` distinguishes these from individual models, and `assetCount` preserves the creator's advertised count. Internal archive formats have not been independently verified.
 
 To install the skill, put [SKILL.md](public/skills/spritefield-textures/SKILL.md) in a `spritefield-textures` folder in your agent's skills directory. In Codex, invoke `$spritefield-textures` and describe the texture you need.
 
@@ -86,7 +86,7 @@ The build emits a Cloudflare Worker in `dist/server/index.js` plus browser asset
 
 Spritefield code is available under the [MIT License](LICENSE). Third-party software notices are preserved in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-**The code license does not relicense indexed artwork or third-party metadata.** Each asset retains its original license and creator credit. This snapshot has 8,675 CC0 records and 4,055 CC BY 3.0 records. CC BY assets require attribution. The API and asset details carry the license, source URL, creator, and attribution text where required. See [ASSET_LICENSES.md](ASSET_LICENSES.md).
+**The code license does not relicense indexed artwork or third-party metadata.** Each asset retains its original license and creator credit. This snapshot has 8,678 CC0 records and 4,055 CC BY 3.0 records. CC BY assets require attribution. The API and asset details carry the license, source URL, creator, and attribution text where required. See [ASSET_LICENSES.md](ASSET_LICENSES.md).
 
 ## Contributing
 

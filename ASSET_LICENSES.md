@@ -10,8 +10,9 @@ Spritefield indexes third-party URLs and metadata. It does not bundle the refere
 | ambientCG | 2,007 | CC0 1.0 | [License](https://docs.ambientcg.com/license/) |
 | Texture Ninja / Joost Vanhoutte | 3,714 | CC0 1.0 | [Creator's source](https://joost.gumroad.com/l/1032) · [CC0 terms](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Kenney | 203 packs (50 models, 144 sprite/UI, 9 texture) | CC0 1.0 | [License FAQ](https://kenney.nl/support) · [Original assets](https://kenney.nl/assets) |
+| Horrd | 3 model packs | CC0 1.0 | [Creator license](https://horrd.com/about/) · [Archive manifest](https://horrd.com/packs/packs.json) |
 
-Counts describe the bundled snapshot reviewed on September 11, 2026. A pack counts as one entry, not its advertised number of members. See [data/sources.json](data/sources.json) for provenance and verification details.
+Counts include the September 11, 2026 snapshot plus three AI-assisted Horrd packs reviewed on December 23, 2026. A pack counts as one entry, not its advertised number of members. See [data/sources.json](data/sources.json) for provenance and verification details.
 
 Every record in [data/catalog.json](data/catalog.json) carries its own creator, source URL, license URL, `licenseId`, and `attributionRequired`. CC BY records also contain attribution text. Preserve that attribution when reusing the artwork, link to the license, and identify modifications as required by the source terms. The API includes this information with each result.
 
