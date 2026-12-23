@@ -58,6 +58,16 @@
       "licenseEvidenceUrl": "https://kenney.nl/support",
       "verifiedPacks": 203,
       "notes": "50 3D model packs, 144 sprite/UI packs, and 9 texture packs. Every official source page, original preview, and public ZIP URL verified. Packs are indexed once and labeled as packs; assetCount is the creator-advertised count, not an independently verified count of unique files. Internal archive formats are not assumed."
+    },
+    {
+      "name": "Horrd",
+      "url": "https://horrd.com/packs/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidenceUrl": "https://horrd.com/about/",
+      "verifiedPacks": 3,
+      "reviewedAt": "2026-12-23",
+      "notes": "Three AI-assisted Blender collections of 20 models each. The chair, compact garden and real-time cookware ZIPs each contain 20 distinct GLB paths and a CC0 notice. Verified original previews, collection pages, release sizes and SHA-256 hashes against the public pack manifest. Alternate editions are excluded."
     }
   ]
 }
